@@ -2,7 +2,7 @@
 
 这个独立的 Gin 服务提供登录、分页列表、详情、报价试算和延迟响应接口，供本机 WellTest 平台生成用例、发送请求和核对响应。账号和列表数据固定，无需初始化数据库。
 
-服务还提供一个额外的测试接口。
+报告接口提供列表、详情和按日汇总，还可模拟导出失败和同步服务不可用。
 
 ## 启动
 
@@ -97,4 +97,23 @@ curl 'http://127.0.0.1:18081/api/items?page=2&pageSize=2'
 ```sh
 curl --max-time 5 'http://127.0.0.1:18081/api/delay?delayMs=3000'
 curl --max-time 1 'http://127.0.0.1:18081/api/delay?delayMs=3000'
+```
+
+## 报告查询与错误模拟
+
+以下接口无需登录，也无需请求体。最后两个接口每次调用都返回指定的错误，不会实际导出或同步报告。
+
+| 方法与请求示例 | HTTP 状态码 | code | 响应断言 |
+| --- | --- | --- | --- |
+| `GET /api/reports` | 200 | 0 | `data` 包含 3 条报告 |
+| `GET /api/reports/RPT-101` | 200 | 0 | `data.title="登录回归"`，ID 不区分大小写 |
+| `GET /api/reports/summary?date=2026-12-01` | 200 | 0 | `data.count=2`，无报告的日期返回 `0` |
+| `GET /api/reports/export` | 500 | 2002 | `err=report_export_failed` |
+| `POST /api/reports/sync` | 503 | 2003 | `err=report_sync_unavailable` |
+
+报告不存在时返回 HTTP 404、`code=1004`。汇总日期缺失或不是有效的 `YYYY-MM-DD` 日期时返回 HTTP 400、`code=1001`。
+
+```sh
+curl -i 'http://127.0.0.1:18081/api/reports/export'
+curl -i -X POST 'http://127.0.0.1:18081/api/reports/sync'
 ```

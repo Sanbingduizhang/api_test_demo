@@ -13,5 +13,13 @@ func NewRouter() *gin.Engine {
 	api.POST("/quotes", quote)
 	api.POST("/items/resolve", resolveItems)
 	api.GET("/delay", delay)
+	api.POST("/cart", cart)
+	api.GET("/stats", stats)
+	api.GET("/week", week)
+	api.GET("/reports", listReports)
+	api.GET("/reports/summary", summarizeReports)
+	api.GET("/reports/export", exportReports)
+	api.POST("/reports/sync", syncReports)
+	api.GET("/reports/:id", getReport)
 	return router
 }

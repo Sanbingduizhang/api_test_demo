@@ -7,5 +7,5 @@ import (
 )
 
 func main() {
-	log.Fatal(api_test_demo.NewRouter().Run("127.0.0.1:18081"))
+	log.Fatal(api_test_demo.NewRouter().Run("0.0.0.0:18081"))
 }
